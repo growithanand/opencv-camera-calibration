@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>$title | Webcam experiment</title>
+<style>
+:root {color-scheme: light; background:#f7f6f1; color:#202724; font: 16px/1.6 'DM Sans', Arial, sans-serif;}
+main {max-width: 820px; margin: 3rem auto; padding: 0 1.25rem;}
+h1,h2 {line-height:1.2;} h1 {font-size:clamp(2rem,5vw,3.2rem);}
+.score {font-size:2rem; font-weight:700; color:#126a57; margin:.4rem 0;}
+.muted, figcaption {color:#4e5953;}
+figure {margin:1.6rem 0;} img {display:block; width:min(100%,720px); height:auto;}
+table {width:100%; border-collapse:collapse;} th,td {border-bottom:1px solid #cdd5cd; padding:.55rem; text-align:left;}
+th:nth-child(n+2),td:nth-child(n+2) {text-align:right; font-variant-numeric:tabular-nums;}
+.table {overflow-x:auto;} pre {padding:1rem; background:#e9eee9; overflow:auto; line-height:1.5;}
+a {color:#126a57;}
+</style></head>
+<body><main>
+<h1>$title</h1>
+<p class="score">$rms_px px held-out reprojection RMS</p>
+<p>$p95_px px at the 95th percentile across $total_scored_corners scored corners.</p>
+<p class="muted">$training_count training photos, $test_count test photos.
+On each test photo, $pose_corners corners estimate pose. The other
+$scored_corners corners measure the error. The camera calibration stays fixed at test time.</p>
+<figure><img src="corner-errors.png" alt="Measured checkerboard corners with arrows pointing toward their predicted positions">
+<figcaption>$first. White dots are measured scoring corners. Orange arrows show the offset toward
+each prediction, magnified 60×. The reported errors use the actual distances.</figcaption></figure>
+<h2>Held-out photos</h2>
+<div class="table"><table><thead><tr><th scope="col">Photo</th><th scope="col">Scored corners</th>
+<th scope="col">RMS (px)</th></tr></thead><tbody>$rows</tbody></table></div>
+<h2>Fitted camera</h2>
+<p>$description Image size $width × $height.</p>
+<pre aria-label="Camera matrix K in pixels">K in pixels
+$matrix</pre>
+<p><a href="metrics.json">Full metrics and camera parameters</a></p>
+</main></body></html>
