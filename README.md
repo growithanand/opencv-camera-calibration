@@ -27,6 +27,8 @@ These are three original frames from the 1280 × 720 session. The phone was the 
 
 ![Perspective sketch of the camera, image plane, and tilted checkerboard. The viewing ray runs from camera center C through ideal pixel p to board corner P.](docs/camera-projection.svg)
 
+*Illustration drawn by Codex for this project, based on the earlier pinhole camera sketch.* [Original sketch](https://github.com/growithanand/webcam-lens-calibration/blob/ae2d86abe960df7a195548087c82b79477918c71/README.md#L26-L40)
+
 Follow the orange ray from camera center `C` to checkerboard corner `P`. Where it crosses the blue image plane, it marks the ideal pixel `p`. The two lens models predict where that corner lands after distortion. The intrinsic matrix `K` gives the focal lengths and principal point in pixels.
 
 - **OpenCV** fits `K`, a pose for every training view, and five distortion coefficients. Three model radial distortion and two model tangential distortion.
