@@ -2,6 +2,8 @@
 
 I held a checkerboard up to my webcam, tilted it, and moved it around the frame until I had 24 usable views. I wanted to see how a small learned distortion model would compare with OpenCV on the same camera. OpenCV scored **0.121 px RMS** and the neural lens scored **0.138 px RMS** on six held-out views.
 
+The neural experiment adapts the invertible lens distortion idea from [*Neural Lens Modeling* (CVPR 2023)](#research-paper).
+
 ![The detected corners and the OpenCV and neural lens prediction errors for the same held-out view](docs/comparison.png)
 
 The blue and green dots in the left panel identify the pose and scoring corners. The arrows in the other panels point from the measured corners toward the predictions, with the offsets magnified 60×. The image shows one test view. The table covers all six.
@@ -44,9 +46,11 @@ I fit both models on **18 views**. On each of the **six held-out views**, I froz
 
 Each fit uses the same [recorded corner measurements and split](data/webcam-corners.json). OpenCV had the lower overall error for this webcam session. The six held-out views share the same camera, resolution, and capture conditions, so the results describe this setup.
 
-### Paper connection
+## Research paper
 
-[Neural Lens Modeling](https://arxiv.org/abs/2304.04848) by Wenqi Xian, Aljaž Božič, Noah Snavely, and Christoph Lassner (CVPR 2023) inspired the invertible distortion map. This experiment focuses on geometric distortion from checkerboard correspondences. The [authors’ project page](https://neural-lens.github.io/) covers their work on vignetting, calibration targets, and 3D reconstruction.
+Wenqi Xian, Aljaž Božič, Noah Snavely, and Christoph Lassner. **Neural Lens Modeling.** *Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)*, pp. 8435–8445, 2023. [CVF proceedings](https://openaccess.thecvf.com/content/CVPR2023/html/Xian_Neural_Lens_Modeling_CVPR_2023_paper.html) · [Paper PDF](https://openaccess.thecvf.com/content/CVPR2023/papers/Xian_Neural_Lens_Modeling_CVPR_2023_paper.pdf)
+
+For this experiment, I used a small PyTorch residual network with a fixed-point inverse and evaluated geometric calibration on my webcam checkerboard views. The original paper also studies vignetting, calibration targets, and lens refinement during 3D reconstruction. [Authors’ project page](https://neural-lens.github.io/)
 
 ## Reproduce both runs
 
