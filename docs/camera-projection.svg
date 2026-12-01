@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="420" viewBox="0 0 1040 420" role="img" aria-labelledby="title description">
+  <title id="title">Ideal projection of a checkerboard corner</title>
+  <desc id="description">An orange viewing ray connects the camera center C, ideal pixel p on a virtual image plane, and corner P on a tilted checkerboard. A dashed line through the center of the image plane is the camera's optical axis.</desc>
+  <defs>
+    <linearGradient id="camera-body" x2="0" y2="1">
+      <stop stop-color="#dde6f0"/>
+      <stop offset="1" stop-color="#b9c9da"/>
+    </linearGradient>
+    <pattern id="checkerboard" width="2" height="2" patternUnits="userSpaceOnUse">
+      <rect width="2" height="2" fill="#ffffff"/>
+      <path d="M0 0h1v1H0zM1 1h1v1H1z" fill="#33475d"/>
+    </pattern>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 8 4 0 8 2 4Z" fill="#506985"/>
+    </marker>
+    <style>
+      text { font-family: "Segoe UI", Arial, sans-serif; fill: #182b41; }
+      .label { font-size: 22px; font-weight: 650; }
+      .caption { font-size: 17px; fill: #405670; }
+      .axis-label { font-size: 17px; font-weight: 600; fill: #38536e; }
+      .axis { fill: none; stroke: #506985; stroke-width: 2; marker-end: url(#arrow); }
+      .leader { fill: none; stroke: #7f94a9; stroke-width: 1.5; stroke-linecap: round; }
+      .ray-label { font-size: 20px; font-weight: 650; fill: #964706; }
+    </style>
+  </defs>
+
+  <rect x="1" y="1" width="1038" height="418" rx="18" fill="#f3f7fc" stroke="#cfdae7"/>
+
+  <!-- The lens sits at the origin of the camera coordinate frame. -->
+  <path d="M56 207 79 183H161L186 207Z" fill="#eef4fa" stroke="#8195ac" stroke-width="2"/>
+  <rect x="56" y="207" width="130" height="83" rx="12" fill="url(#camera-body)" stroke="#8195ac" stroke-width="2"/>
+  <path d="M163 225 191 218Q204 219 204 232V267Q203 278 191 279L163 272Z" fill="#7189a4" stroke="#526d8c" stroke-width="2"/>
+  <ellipse cx="198" cy="249" rx="11" ry="29" fill="#496580" stroke="#395675" stroke-width="2"/>
+  <rect x="75" y="225" width="31" height="13" rx="4" fill="#7189a4"/>
+
+  <!-- The blue quadrilateral represents a plane perpendicular to camera Z. -->
+  <path d="M406 204 550 134V294L406 364Z" fill="#d9eaff" stroke="#7296bd" stroke-width="2"/>
+  <path d="M442 187v160m36-178v160m36-177v160M406 244l144-70m-144 110 144-70m-144 110 144-70"
+        fill="none" stroke="#a9c5e1" stroke-width="1"/>
+
+  <!-- Draw the board with its own local planar coordinates. -->
+  <g transform="matrix(19.2 -9.2 4.57142857 32.85714286 738 170)">
+    <rect x="-.35" y="-.35" width="10.7" height="7.7" rx=".15" fill="#fff" stroke="#8293a5" stroke-width="2" vector-effect="non-scaling-stroke"/>
+    <rect width="10" height="7" fill="url(#checkerboard)"/>
+  </g>
+
+  <path class="axis" d="M200 249H704" stroke-dasharray="7 6"/>
+  <path class="axis" d="M200 249V332"/>
+  <path class="axis" d="M200 249 250 225"/>
+  <text class="axis-label" x="577" y="277">Optical axis (+Z<tspan baseline-shift="sub" font-size="12">cam</tspan>)</text>
+  <text class="axis-label" x="210" y="328">+Y<tspan baseline-shift="sub" font-size="12">cam</tspan></text>
+  <text class="axis-label" x="264" y="223">+X<tspan baseline-shift="sub" font-size="12">cam</tspan></text>
+  <text class="caption" x="139" y="368">Camera frame</text>
+
+  <!-- p is exactly on the same straight screen-space line as C and P. -->
+  <path d="M200 249 857.7714 147.6571" stroke="#fff9ee" stroke-width="8" stroke-linecap="round"/>
+  <path d="M200 249 857.7714 147.6571" stroke="#cb660b" stroke-width="4" stroke-linecap="round"/>
+  <g fill="#bd5c09" stroke="#fff9ee" stroke-width="2.5">
+    <circle cx="200" cy="249" r="7"/>
+    <circle cx="478" cy="206.17" r="7"/>
+    <circle cx="857.7714" cy="147.6571" r="7"/>
+  </g>
+
+  <path class="leader" d="M155 140h29l15 101"/>
+  <text class="label" x="41" y="129">Camera center C</text>
+
+  <path class="leader" d="M469 106l20 45"/>
+  <text class="label" x="382" y="83">Image plane</text>
+  <text class="caption" x="382" y="104">Virtual plane</text>
+
+  <path class="leader" d="M438 172l32 27"/>
+  <text class="ray-label" x="333" y="166">Ideal pixel p</text>
+
+  <path d="M639 151l10 23" fill="none" stroke="#cb660b" stroke-width="1.5" stroke-linecap="round"/>
+  <text class="ray-label" x="598" y="142">Viewing ray</text>
+
+  <path class="leader" d="M851 68l7 68"/>
+  <text class="label" x="747" y="57">Checkerboard corner P</text>
+
+  <path class="axis" d="M909 349l47-23"/>
+  <path class="axis" d="M909 349l5 38"/>
+  <text class="axis-label" x="962" y="324">+X<tspan baseline-shift="sub" font-size="12">board</tspan></text>
+  <text class="axis-label" x="925" y="389">+Y<tspan baseline-shift="sub" font-size="12">board</tspan></text>
+  <path class="leader" d="M747 355h13"/>
+  <text class="caption" x="588" y="361">Board frame (Z = 0)</text>
+</svg>

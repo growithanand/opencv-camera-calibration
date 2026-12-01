@@ -25,19 +25,9 @@ These are three original frames from the 1280 × 720 session. The phone was the 
 
 ## How I compared the models
 
-```text
-                                     image plane
-                                          │                  ● P  (checkerboard frame)
-                                          │             ╱         board X →, Y ↓, Z = 0
-                                          ● p      ╱  viewing ray C → P
-                                    ╱     │
-                              ╱           │
-camera center C ●─────────────────────────┼────────→ Z_cam (optical axis)
-                ↓ Y_cam
-                X_cam points out of the sketch
-```
+![Perspective sketch of the camera, image plane, and tilted checkerboard. The viewing ray runs from camera center C through ideal pixel p to board corner P.](docs/camera-projection.svg)
 
-The sketch shows the ideal projection of board point `P` onto pixel `p`. The two models predict how the actual lens shifts that projection. The intrinsic matrix `K` gives the focal lengths and principal point in pixels. The board pose changes with each view.
+Follow the orange ray from camera center `C` to checkerboard corner `P`. Where it crosses the blue image plane, it marks the ideal pixel `p`. The two lens models predict where that corner lands after distortion. The intrinsic matrix `K` gives the focal lengths and principal point in pixels.
 
 - **OpenCV** fits `K`, a pose for every training view, and five distortion coefficients. Three model radial distortion and two model tangential distortion.
 - **Neural lens** starts from the OpenCV intrinsics and training poses. A small PyTorch network learns a 2D offset in normalized camera coordinates. The fit updates the lens, intrinsics, and training poses together. The offset is constrained so that fixed-point iteration can invert the mapping when recovering viewing rays.
