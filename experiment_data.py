@@ -125,6 +125,7 @@ def save_results(output, photos, data, points, anchors, predictions, method, mod
     for view in views:
         print(f"  {view['rms_px']:.3f} px  {view['image']}")
     print(f"\nOpen {output / 'report.html'}")
+    return report
 
 
 def write_report(output, report):

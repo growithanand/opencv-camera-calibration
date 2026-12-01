@@ -1,0 +1,89 @@
+{
+  "image_size": [
+    1280,
+    720
+  ],
+  "board_pattern": [
+    9,
+    6
+  ],
+  "training_images": [
+    "view-21",
+    "view-13",
+    "view-24",
+    "view-15",
+    "view-10",
+    "view-09",
+    "view-17",
+    "view-08",
+    "view-02",
+    "view-01",
+    "view-14",
+    "view-16",
+    "view-03",
+    "view-11",
+    "view-19",
+    "view-12",
+    "view-22",
+    "view-20"
+  ],
+  "test_images": [
+    "view-06",
+    "view-07",
+    "view-05",
+    "view-04",
+    "view-23",
+    "view-18"
+  ],
+  "pose_corners_per_test_photo": 27,
+  "total_scored_corners": 162,
+  "neural_steps": 2000,
+  "methods": {
+    "opencv": {
+      "rms_px": 0.12081059068441391,
+      "p95_px": 0.21999065577983856
+    },
+    "neural": {
+      "rms_px": 0.13842352973226765,
+      "p95_px": 0.2531272081030127
+    }
+  },
+  "views": [
+    {
+      "image": "view-06",
+      "scored_corners": 27,
+      "opencv_rms_px": 0.09848235547542572,
+      "neural_rms_px": 0.13090955239653498
+    },
+    {
+      "image": "view-07",
+      "scored_corners": 27,
+      "opencv_rms_px": 0.083780936896801,
+      "neural_rms_px": 0.10657167939841401
+    },
+    {
+      "image": "view-05",
+      "scored_corners": 27,
+      "opencv_rms_px": 0.10368037968873978,
+      "neural_rms_px": 0.0933336615115809
+    },
+    {
+      "image": "view-04",
+      "scored_corners": 27,
+      "opencv_rms_px": 0.12326201051473618,
+      "neural_rms_px": 0.12119387333671902
+    },
+    {
+      "image": "view-23",
+      "scored_corners": 27,
+      "opencv_rms_px": 0.16908811032772064,
+      "neural_rms_px": 0.2096652128160676
+    },
+    {
+      "image": "view-18",
+      "scored_corners": 27,
+      "opencv_rms_px": 0.1277467906475067,
+      "neural_rms_px": 0.13824969790946554
+    }
+  ]
+}

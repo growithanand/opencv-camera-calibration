@@ -1,40 +1,31 @@
-# OpenCV Camera Calibration
+# Webcam Calibration with OpenCV and a Neural Lens
 
-Calibrate a webcam from checkerboard views, correct lens distortion, and measure how well the calibration predicts corner locations in new views. The included experiment achieved **0.121 px held-out reprojection RMS** across **162 scored corners** from six 1280 × 720 views.
+I held a checkerboard up to my webcam, tilted it, and moved it around the frame until I had 24 usable views. I wanted to see how a small learned distortion model would compare with OpenCV on the same camera. OpenCV scored **0.121 px RMS** and the neural lens scored **0.138 px RMS** on six held-out views.
 
-![Held-out checkerboard corner errors](docs/held-out-corner-errors.png)
+![The detected corners and the OpenCV and neural lens prediction errors for the same held-out view](docs/comparison.png)
 
-Each dot marks a measured corner in one test view. Each orange arrow points toward its prediction, with the offset magnified 60× for visibility.
+The blue and green dots in the left panel identify the pose and scoring corners. The arrows in the other panels point from the measured corners toward the predictions, with the offsets magnified 60×. The image shows one test view. The table covers all six.
 
-## Reproduce the result
+| Model | Held-out RMS | 95th-percentile error |
+| --- | ---: | ---: |
+| OpenCV, five distortion coefficients | **0.121 px** | **0.220 px** |
+| NeuroLens-inspired residual network | 0.138 px | 0.253 px |
 
-With Python 3 installed, run these commands from the repository root in PowerShell.
+[Per-view errors and run details](docs/comparison.json)
 
-```powershell
-python -m venv .venv
-$python = '.\.venv\Scripts\python.exe'
-& $python -m pip install -r requirements.txt
-& $python run_experiment.py
-```
+## The calibration dance
 
-On macOS or Linux, use `./.venv/bin/python` for the last two commands. This experiment runs without a webcam. Open `results/experiment/report.html` for per-view errors, the corner plot, and the camera matrix. `results/experiment/metrics.json` contains the numeric results and lens distortion coefficients.
+| Tilt the checkerboard | Try a steeper angle | Move it toward the edge |
+| :---: | :---: | :---: |
+| ![Anand holding a tilted checkerboard above his face in a held-out webcam view](docs/captures/view-06.png) | ![Anand raising the phone at a steep angle on the right of the webcam image](docs/captures/view-20.png) | ![Anand holding the checkerboard near the lower-left image edge](docs/captures/view-24.png) |
 
-| Measurement | Result |
-| --- | ---: |
-| Training views | 18 |
-| Held-out views | 6 |
-| Scored corners per held-out view | 27 |
-| Training reprojection RMS | 0.100 px |
-| Held-out reprojection RMS | 0.121 px |
-| Held-out 95th-percentile error | 0.220 px |
+These are three original frames from the 1280 × 720 session. The phone was the target, and the webcam took the pictures. Varying the tilt and distance gave the fit different views of the board. Moving it around the frame put corners at different distances from the optical axis, where the effect of lens distortion changes.
 
-Verified with Python 3.13.16, OpenCV 4.14.0, and NumPy 2.5.4.
-
-## Calibration and evaluation
+## How I compared the models
 
 ```text
                                      image plane
-                                          │                  ● P  (board frame)
+                                          │                  ● P  (checkerboard frame)
                                           │             ╱         board X →, Y ↓, Z = 0
                                           ● p      ╱  viewing ray C → P
                                     ╱     │
@@ -44,21 +35,39 @@ camera center C ●────────────────────�
                 X_cam points out of the sketch
 ```
 
-Each checkerboard corner supplies a known board coordinate and a detected image location. OpenCV fits one intrinsic matrix `K` and five lens coefficients (`k1, k2, p1, p2, k3`) across the 18 training views. It also fits a separate rotation and translation from the board frame to the camera frame for each view. `K` contains the two focal lengths and principal point in pixels.
+The sketch shows the ideal projection of board point `P` onto pixel `p`. The two models predict how the actual lens shifts that projection. The intrinsic matrix `K` gives the focal lengths and principal point in pixels. The board pose changes with each view.
 
-```text
-18 training views → calibrateCamera → fixed K and lens distortion
-                                               ↓
-6 held-out views  → 27 corners for solvePnP → project and score the other 27
+- **OpenCV** fits `K`, a pose for every training view, and five distortion coefficients. Three model radial distortion and two model tangential distortion.
+- **Neural lens** starts from the OpenCV intrinsics and training poses. A small PyTorch network learns a 2D offset in normalized camera coordinates. The fit updates the lens, intrinsics, and training poses together. The offset is constrained so that fixed-point iteration can invert the mapping when recovering viewing rays.
+
+I fit both models on **18 views**. On each of the **six held-out views**, I froze the fitted camera parameters and estimated the board pose from 27 alternating corners. I then projected the other 27 corners and compared the predictions with their measured pixel positions. That gives **162 scored corners**. The RMS is the square root of the mean squared 2D pixel distance.
+
+Each fit uses the same [recorded corner measurements and split](data/webcam-corners.json). OpenCV had the lower overall error for this webcam session. The six held-out views share the same camera, resolution, and capture conditions, so the results describe this setup.
+
+### Paper connection
+
+[Neural Lens Modeling](https://arxiv.org/abs/2304.04848) by Wenqi Xian, Aljaž Božič, Noah Snavely, and Christoph Lassner (CVPR 2023) inspired the invertible distortion map. This experiment focuses on geometric distortion from checkerboard correspondences. The [authors’ project page](https://neural-lens.github.io/) covers their work on vignetting, calibration targets, and 3D reconstruction.
+
+## Reproduce both runs
+
+Use Python 3.13 and run from the repository root. In PowerShell:
+
+```powershell
+python -m venv .venv
+$python = '.\.venv\Scripts\python.exe'
+& $python -m pip install -r requirements-neural.txt
+& $python run_experiment.py --method both
 ```
 
-For each held-out view, `solvePnP` estimates board pose from 27 alternating corners. `projectPoints` predicts where the other 27 corners should land. The RMS is the square root of the mean squared 2D distance between predicted and measured locations, in pixels. [The bundled dataset](data/webcam-corners.json) contains the original measured coordinates and split under anonymized view IDs.
+On macOS or Linux, use `./.venv/bin/python` in place of `& $python`. The neural fit runs on CPU for 2,000 steps. The saved results were reproduced with Python 3.13.16, OpenCV 4.14.0, NumPy 2.5.4, and PyTorch 2.15.0+cpu.
 
-The result describes one webcam, one resolution, and one checkerboard capture session. It measures image-space agreement with the detected corners. Camera mode, focus, and coverage across the image affect how well a calibration transfers to future frames.
+The command writes `comparison.png` and `comparison.json` in `results/comparison/`. Open `opencv/report.html` or `neural/report.html` there to see details for each method. The neural run also saves its fitted weights. The bundled corner measurements let you rerun the comparison without a webcam.
 
-## Calibrate your own camera
+For the OpenCV-only run, install `requirements.txt` and run `python run_experiment.py` with that environment’s Python. Its report is in `results/experiment/`.
 
-Display [the checkerboard](checkerboard.png) on a phone or mount a printout flat. The pattern has **9 × 6 inner corners**, arranged in 10 × 7 squares. Preserve the white border and keep the camera, resolution, zoom, and focus consistent.
+## Calibrate your own webcam
+
+Display the [checkerboard](checkerboard.png) flat on a screen or print it. It has **9 × 6 inner corners**. Keep the white border visible, keep the same camera mode, and aim for 15–25 sharp views with different angles, distances, and positions in the image.
 
 ```powershell
 & $python calibrate.py capture
@@ -66,13 +75,13 @@ Display [the checkerboard](checkerboard.png) on a phone or mount a printout flat
 & $python calibrate.py preview
 ```
 
-Click the preview window and press **Space** to save a detected view or **Q** to finish. Capture 15–25 sharp views with varied tilt, distance, and coverage near the edges. The capture command saves original frames in `captures/` and marked copies in `captures/annotated/`. Use `--camera 1` for a second webcam, or `--width` and `--height` to request another capture mode.
+In the capture window, **Space** saves a frame when the board is detected and **Q** finishes. Check the marked copies in `captures/annotated/` to see where OpenCV found the corners. `calibrate` fits all usable views for everyday correction. `preview` shows the raw and corrected feeds side by side.
 
-For existing photos, pass `--images path/to/photos` to `calibrate.py calibrate`. Use `--cols` and `--rows` for another checkerboard pattern, and `--square-mm` when you have measured the square width and want translations in millimeters. To correct a saved image from the same calibration mode, run `calibrate.py undistort --image path/to/photo.png --output undistorted.png`.
+Use `--camera 1` for a second device, or pass `--images path/to/photos` to fit from existing files. For a different checkerboard, pass `--cols` and `--rows` to both capture and calibration. Use `--square-mm` if you measured the square width and want translations in millimeters. To correct a saved image from the same camera mode, run `calibrate.py undistort --image path/to/photo.png`.
 
-To evaluate a new collection, generate its frozen measurements and run the held-out experiment against them. The input directory and generated results are intended for local use.
+To run the held-out comparison on your own captures with the default board:
 
 ```powershell
 & $python prepare_experiment.py --images captures
-& $python run_experiment.py --images captures --output results/my-camera
+& $python run_experiment.py --method both --images captures --output results/my-camera
 ```
